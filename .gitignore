@@ -1,0 +1,17 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.env
+instance/
+*.db
+*.sqlite*
+.idea/
+.vscode/
+.DS_Store
+
+# Документы дипломной работы (не часть веб-проекта)
+diploma_doc/
+*.doc
+ПДФ_Методические_рекомендации_по_дипломной_работе_2026.pdf

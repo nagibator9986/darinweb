@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}Бронь #{{ b.id }}{% endblock %}
+{% block content %}
+<h2>Бронь #{{ b.id }} <span class="badge bg-{{ b.status_color }}">{{ b.status_label }}</span></h2>
+<div class="row g-3">
+  <div class="col-lg-8">
+    <div id="trip-map" class="rounded-3 border" style="height:480px"></div>
+  </div>
+  <div class="col-lg-4">
+    <div class="card mb-3"><div class="card-body">
+      <h5>Клиент</h5>
+      <div><b>{{ b.user.full_name }}</b></div>
+      <div class="text-muted small">{{ b.user.email }} · {{ b.user.phone or '—' }}</div>
+      <div class="text-muted small">Удостоверение: {{ b.user.license_number or '—' }}</div>
+    </div></div>
+
+    <div class="card mb-3"><div class="card-body">
+      <h5>Авто</h5>
+      <div><b>{{ b.car.title }}</b></div>
+      <div class="text-muted small">{{ b.car.plate_number }}</div>
+      <div class="d-flex justify-content-between mt-2"><span>Расстояние</span><b>{{ '%.1f'|format(b.distance_km or 0) }} км</b></div>
+      <div class="d-flex justify-content-between"><span>CO₂</span><b>{{ '%.1f'|format(b.co2_kg or 0) }} кг</b></div>
+      <div class="d-flex justify-content-between"><span>Сумма</span><b>{{ b.total_cost|money }}</b></div>
+      <div class="d-flex justify-content-between"><span>Оплата</span><b>{{ 'Оплачено' if b.paid else 'Не оплачено' }}</b></div>
+    </div></div>
+
+    <div class="d-grid gap-2">
+      {% if b.status == 'pending' %}
+      <form method="post" action="{{ url_for('admin.booking_action', booking_id=b.id, action='confirm') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-success w-100">Подтвердить</button></form>
+      {% endif %}
+      {% if b.status in ('pending','confirmed') %}
+      <form method="post" action="{{ url_for('admin.booking_action', booking_id=b.id, action='start') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-primary w-100">Начать поездку (GPS)</button></form>
+      {% endif %}
+      {% if b.status == 'active' %}
+      <form method="post" action="{{ url_for('admin.booking_action', booking_id=b.id, action='complete') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-success w-100">Завершить</button></form>
+      {% endif %}
+      {% if b.status in ('pending','confirmed') %}
+      <form method="post" action="{{ url_for('admin.booking_action', booking_id=b.id, action='cancel') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-outline-danger w-100">Отменить</button></form>
+      {% endif %}
+      {% if not b.paid and b.status != 'cancelled' %}
+      <form method="post" action="{{ url_for('admin.booking_action', booking_id=b.id, action='pay') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-outline-success w-100">Принять оплату</button></form>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+{% block body_extra %}
+<script>
+  window.TRIP_CTX = {
+    bookingId: {{ b.id }},
+    status: "{{ b.status }}",
+    routeCoords: {{ route_coords|tojson }},
+    gps: {{ gps|tojson }},
+    pickup: [{{ b.pickup_lat or b.car.base_lat }}, {{ b.pickup_lng or b.car.base_lng }}],
+    dropoff: [{{ b.dropoff_lat or b.car.base_lat }}, {{ b.dropoff_lng or b.car.base_lng }}],
+  };
+</script>
+<script src="{{ url_for('static', filename='js/trip.js') }}"></script>
+{% endblock %}
+{% endblock %}

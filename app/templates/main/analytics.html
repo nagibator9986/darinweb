@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}Моя аналитика{% endblock %}
+{% block content %}
+<h2 class="mb-3">Моя аналитика</h2>
+
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-3"><div class="al-stat"><div class="text-muted small">Поездок</div><div class="h3 mb-0">{{ totals.trips }}</div></div></div>
+  <div class="col-6 col-md-3"><div class="al-stat"><div class="text-muted small">Потрачено</div><div class="h3 mb-0">{{ totals.spent|money }}</div></div></div>
+  <div class="col-6 col-md-3"><div class="al-stat"><div class="text-muted small">Километраж</div><div class="h3 mb-0">{{ totals.km }} км</div></div></div>
+  <div class="col-6 col-md-3"><div class="al-stat"><div class="text-muted small">CO₂ / деревьев</div><div class="h3 mb-0">{{ totals.co2 }} кг<small class="text-muted fs-6"> · {{ totals.trees }} 🌳</small></div></div></div>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-6">
+    <div class="card"><div class="card-body">
+      <h5>Расходы по месяцам</h5>
+      <canvas id="chart-cost" height="180"></canvas>
+    </div></div>
+  </div>
+  <div class="col-lg-6">
+    <div class="card"><div class="card-body">
+      <h5>CO₂ и километраж</h5>
+      <canvas id="chart-eco" height="180"></canvas>
+    </div></div>
+  </div>
+</div>
+
+{% if by_car %}
+<div class="card mt-4"><div class="card-body">
+  <h5>Поездки по автомобилям</h5>
+  <table class="table">
+    <thead><tr><th>Авто</th><th>Поездок</th><th>Километраж</th><th>CO₂</th><th>Потрачено</th></tr></thead>
+    <tbody>
+      {% for car_id, c in by_car.items() %}
+        <tr>
+          <td>{{ c.title }}</td>
+          <td>{{ c.trips }}</td>
+          <td>{{ '%.1f'|format(c.km) }} км</td>
+          <td>{{ '%.1f'|format(c.co2) }} кг</td>
+          <td>{{ c.cost|money }}</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div></div>
+{% endif %}
+
+{% block body_extra %}
+<script>
+  const months = {{ chart.months|tojson }};
+  new Chart(document.getElementById('chart-cost'), {
+    type: 'bar',
+    data: { labels: months, datasets: [{ label: '₸', data: {{ chart.cost|tojson }}, backgroundColor: '#4f46e5' }]},
+    options: { plugins: { legend: { display:false }}, scales: { y: { beginAtZero:true }}}
+  });
+  new Chart(document.getElementById('chart-eco'), {
+    type: 'line',
+    data: { labels: months, datasets: [
+      { label: 'CO₂, кг', data: {{ chart.co2|tojson }}, borderColor: '#16a34a', tension:.3, yAxisID:'y' },
+      { label: 'Километраж', data: {{ chart.km|tojson }}, borderColor: '#0ea5e9', tension:.3, yAxisID:'y1' }
+    ]},
+    options: { interaction:{mode:'index'}, scales:{ y:{position:'left'}, y1:{position:'right', grid:{drawOnChartArea:false}}}}
+  });
+</script>
+{% endblock %}
+{% endblock %}

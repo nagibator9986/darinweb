@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Регистрация — {{ APP_NAME }}{% endblock %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-md-7">
+  <div class="card al-auth"><div class="card-body p-4">
+    <h3>Создать аккаунт</h3>
+    <form method="post" novalidate>
+      {{ form.hidden_tag() }}
+      <div class="row g-3">
+        <div class="col-md-6">
+          <label class="form-label">{{ form.full_name.label.text }}</label>
+          {{ form.full_name(class="form-control") }}
+          {% for e in form.full_name.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">{{ form.email.label.text }}</label>
+          {{ form.email(class="form-control") }}
+          {% for e in form.email.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">{{ form.phone.label.text }}</label>
+          {{ form.phone(class="form-control") }}
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">{{ form.license_number.label.text }}</label>
+          {{ form.license_number(class="form-control") }}
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">{{ form.password.label.text }}</label>
+          {{ form.password(class="form-control") }}
+          {% for e in form.password.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">{{ form.password2.label.text }}</label>
+          {{ form.password2(class="form-control") }}
+          {% for e in form.password2.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+        </div>
+      </div>
+      <div class="d-grid mt-4">{{ form.submit(class="btn btn-primary") }}</div>
+    </form>
+    <hr>
+    <div class="text-center">Уже зарегистрированы? <a href="{{ url_for('auth.login') }}">Войти</a></div>
+  </div></div>
+</div></div>
+{% endblock %}

@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Пользователь{% endblock %}
+{% block content %}
+<h2>Изменить пользователя: {{ user.full_name }}</h2>
+<form method="post" novalidate>
+  {{ form.hidden_tag() }}
+  <div class="row g-3">
+    {% for f in [form.full_name, form.email, form.phone, form.license_number, form.role, form.balance, form.new_password] %}
+      <div class="col-md-4">
+        <label class="form-label">{{ f.label.text }}</label>
+        {{ f(class="form-control") }}
+        {% for e in f.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+      </div>
+    {% endfor %}
+    <div class="col-md-4 d-flex align-items-end">
+      <div class="form-check">{{ form.is_active_flag(class="form-check-input") }}
+        <label class="form-check-label">Активен</label></div>
+    </div>
+  </div>
+  <div class="mt-3">
+    {{ form.submit(class="btn btn-primary") }}
+    <a href="{{ url_for('admin.users') }}" class="btn btn-link">Отмена</a>
+  </div>
+</form>
+{% endblock %}

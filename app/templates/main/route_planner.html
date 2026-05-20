@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Планировщик маршрутов{% endblock %}
+{% block content %}
+<h2>Планировщик маршрута и эко-расчёт</h2>
+<p class="text-muted">Поставьте две точки на карте — система рассчитает расстояние, время и эко-след для выбранного типа авто.</p>
+
+<div class="row g-3">
+  <div class="col-lg-8">
+    <div id="planner-map" class="rounded-3 border" style="height:520px"></div>
+  </div>
+  <div class="col-lg-4">
+    <div class="card">
+      <div class="card-body">
+        <h5>Параметры</h5>
+        <label class="form-label small">Тип топлива</label>
+        <select id="rp-fuel" class="form-select mb-2">
+          {% for k, v in FUEL_LABELS.items() %}<option value="{{ k }}">{{ v }}</option>{% endfor %}
+        </select>
+        <label class="form-label small">Расход (л/100 км или кВтч/100 км)</label>
+        <input id="rp-cons" type="number" class="form-control mb-3" value="8.5" step="0.1">
+        <button id="rp-calc" class="btn btn-primary w-100"><i class="bi bi-arrow-repeat"></i> Пересчитать</button>
+        <button id="rp-clear" class="btn btn-outline-secondary w-100 mt-2">Сбросить точки</button>
+      </div>
+    </div>
+    <div class="card mt-3">
+      <div class="card-body">
+        <h5>Результат</h5>
+        <div class="d-flex justify-content-between"><span>Расстояние</span><b id="rp-dist">—</b></div>
+        <div class="d-flex justify-content-between"><span>Время в пути</span><b id="rp-time">—</b></div>
+        <div class="d-flex justify-content-between"><span>Расход топлива</span><b id="rp-fuel-cost">—</b></div>
+        <hr>
+        <div class="d-flex justify-content-between"><span>CO₂ за поездку</span><b id="rp-co2" class="text-success">—</b></div>
+        <div class="d-flex justify-content-between"><span>Эко-класс</span><b id="rp-grade">—</b></div>
+        <div class="d-flex justify-content-between"><span>Деревьев в год</span><b id="rp-trees">—</b></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% block body_extra %}
+<script src="{{ url_for('static', filename='js/planner.js') }}"></script>
+{% endblock %}
+{% endblock %}

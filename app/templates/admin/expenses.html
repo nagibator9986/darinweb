@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Расходы{% endblock %}
+{% block content %}
+<h2>Расходы</h2>
+<div class="row g-3">
+  <div class="col-lg-4">
+    <div class="card"><div class="card-body">
+      <h5>Добавить запись</h5>
+      <form method="post">
+        {{ form.hidden_tag() }}
+        <div class="mb-2">
+          <label class="form-label">{{ form.car_id.label.text }}</label>{{ form.car_id(class="form-select") }}
+        </div>
+        <div class="mb-2">
+          <label class="form-label">{{ form.category.label.text }}</label>{{ form.category(class="form-select") }}
+        </div>
+        <div class="mb-2">
+          <label class="form-label">{{ form.amount.label.text }}</label>{{ form.amount(class="form-control") }}
+        </div>
+        <div class="mb-2">
+          <label class="form-label">{{ form.incurred_on.label.text }}</label>{{ form.incurred_on(class="form-control") }}
+        </div>
+        <div class="mb-2">
+          <label class="form-label">{{ form.description.label.text }}</label>{{ form.description(class="form-control") }}
+        </div>
+        {{ form.submit(class="btn btn-primary w-100") }}
+      </form>
+    </div></div>
+  </div>
+  <div class="col-lg-8">
+    <div class="card"><div class="card-body p-0">
+      <table class="table mb-0 align-middle">
+        <thead class="table-light"><tr><th>Дата</th><th>Авто</th><th>Категория</th><th class="text-end">Сумма</th><th>Описание</th><th></th></tr></thead>
+        <tbody>
+        {% for e in expenses %}
+          <tr>
+            <td>{{ e.incurred_on.strftime('%d.%m.%Y') }}</td>
+            <td>{{ e.car.brand }} {{ e.car.model }}<div class="small text-muted">{{ e.car.plate_number }}</div></td>
+            <td>{{ e.category }}</td>
+            <td class="text-end">{{ e.amount|money }}</td>
+            <td class="text-muted">{{ e.description or '—' }}</td>
+            <td class="text-end">
+              <form method="post" action="{{ url_for('admin.expense_delete', exp_id=e.id) }}" onsubmit="return confirm('Удалить?')">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+              </form>
+            </td>
+          </tr>
+        {% else %}<tr><td colspan="6" class="text-muted text-center py-3">Записей нет</td></tr>{% endfor %}
+        </tbody>
+      </table>
+    </div></div>
+  </div>
+</div>
+{% endblock %}

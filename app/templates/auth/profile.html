@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Профиль{% endblock %}
+{% block content %}
+<h2>Профиль</h2>
+<div class="row g-3">
+  <div class="col-md-6">
+    <div class="card"><div class="card-body">
+      <form method="post" novalidate>
+        {{ form.hidden_tag() }}
+        <div class="mb-3">
+          <label class="form-label">{{ form.full_name.label.text }}</label>
+          {{ form.full_name(class="form-control") }}
+        </div>
+        <div class="mb-3">
+          <label class="form-label">E-mail</label>
+          <input class="form-control" value="{{ current_user.email }}" disabled>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">{{ form.phone.label.text }}</label>
+          {{ form.phone(class="form-control") }}
+        </div>
+        <div class="mb-3">
+          <label class="form-label">{{ form.license_number.label.text }}</label>
+          {{ form.license_number(class="form-control") }}
+        </div>
+        <div class="mb-3">
+          <label class="form-label">{{ form.new_password.label.text }}</label>
+          {{ form.new_password(class="form-control", placeholder="Оставьте пустым, если не меняете") }}
+        </div>
+        {{ form.submit(class="btn btn-primary") }}
+      </form>
+    </div></div>
+  </div>
+  <div class="col-md-6">
+    <div class="card"><div class="card-body">
+      <h5>Информация</h5>
+      <div class="d-flex justify-content-between"><span>Роль</span><b>{{ 'Администратор' if current_user.is_admin else 'Клиент' }}</b></div>
+      <div class="d-flex justify-content-between"><span>Баланс</span><b>{{ current_user.balance|money }}</b></div>
+      <div class="d-flex justify-content-between"><span>Зарегистрирован</span><b>{{ current_user.created_at.strftime('%d.%m.%Y') }}</b></div>
+    </div></div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}Админ-панель{% endblock %}
+{% block content %}
+<h2 class="mb-3">Админ-панель</h2>
+
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-2"><div class="al-stat"><div class="text-muted small">Авто</div><div class="h3 mb-0">{{ kpis.cars_total }}</div></div></div>
+  <div class="col-6 col-md-2"><div class="al-stat"><div class="text-muted small">Доступны</div><div class="h3 mb-0 text-success">{{ kpis.cars_available }}</div></div></div>
+  <div class="col-6 col-md-2"><div class="al-stat"><div class="text-muted small">В аренде</div><div class="h3 mb-0 text-primary">{{ kpis.cars_rented }}</div></div></div>
+  <div class="col-6 col-md-2"><div class="al-stat"><div class="text-muted small">На ТО</div><div class="h3 mb-0 text-warning">{{ kpis.cars_maintenance }}</div></div></div>
+  <div class="col-6 col-md-2"><div class="al-stat"><div class="text-muted small">Клиентов</div><div class="h3 mb-0">{{ kpis.users }}</div></div></div>
+  <div class="col-6 col-md-2"><div class="al-stat"><div class="text-muted small">Ожидают</div><div class="h3 mb-0">{{ kpis.pending_bookings }}</div></div></div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-3"><div class="al-stat"><div class="text-muted small">Выручка 30 дн</div><div class="h4 mb-0 text-success">{{ kpis.revenue_30|money }}</div></div></div>
+  <div class="col-md-3"><div class="al-stat"><div class="text-muted small">Расходы 30 дн</div><div class="h4 mb-0 text-danger">{{ kpis.expenses_30|money }}</div></div></div>
+  <div class="col-md-3"><div class="al-stat"><div class="text-muted small">Прибыль 30 дн</div><div class="h4 mb-0">{{ kpis.profit_30|money }}</div></div></div>
+  <div class="col-md-3"><div class="al-stat"><div class="text-muted small">CO₂ 30 дн</div><div class="h4 mb-0">{{ kpis.co2_30 }} кг<small class="text-muted fs-6"> · {{ kpis.trees_30 }} 🌳</small></div></div></div>
+</div>
+
+<div class="card mb-4"><div class="card-body">
+  <h5>Выручка vs расходы (12 недель)</h5>
+  <canvas id="chart-week" height="120"></canvas>
+</div></div>
+
+<div class="row g-3">
+  <div class="col-lg-6">
+    <div class="card h-100"><div class="card-body">
+      <h5>Топ-5 авто по выручке</h5>
+      <table class="table table-sm align-middle">
+        <thead><tr><th>Авто</th><th>Поездок</th><th class="text-end">Выручка</th></tr></thead>
+        <tbody>
+          {% for c in top_cars %}
+            <tr><td>{{ c.brand }} {{ c.model }} <span class="text-muted small">{{ c.plate_number }}</span></td>
+                <td>{{ c.trips }}</td><td class="text-end">{{ c.revenue|money }}</td></tr>
+          {% else %}<tr><td colspan="3" class="text-muted">Нет данных</td></tr>{% endfor %}
+        </tbody>
+      </table>
+    </div></div>
+  </div>
+  <div class="col-lg-6">
+    <div class="card h-100"><div class="card-body">
+      <h5>Свежие бронирования</h5>
+      <table class="table table-sm align-middle">
+        <thead><tr><th>#</th><th>Клиент</th><th>Авто</th><th>Статус</th></tr></thead>
+        <tbody>
+          {% for b in recent_bookings %}
+            <tr><td><a href="{{ url_for('admin.booking_view', booking_id=b.id) }}">#{{ b.id }}</a></td>
+                <td>{{ b.user.full_name }}</td>
+                <td>{{ b.car.brand }} {{ b.car.model }}</td>
+                <td><span class="badge bg-{{ b.status_color }}">{{ b.status_label }}</span></td></tr>
+          {% else %}<tr><td colspan="4" class="text-muted">Пусто</td></tr>{% endfor %}
+        </tbody>
+      </table>
+    </div></div>
+  </div>
+</div>
+
+{% block body_extra %}
+<script>
+  new Chart(document.getElementById('chart-week'), {
+    type:'bar',
+    data:{ labels:{{ chart.weeks|tojson }}, datasets:[
+      {label:'Выручка', data:{{ chart.revenue|tojson }}, backgroundColor:'#22c55e'},
+      {label:'Расходы', data:{{ chart.expenses|tojson }}, backgroundColor:'#ef4444'}
+    ]},
+    options:{ scales:{ y:{ beginAtZero:true }}}
+  });
+</script>
+{% endblock %}
+{% endblock %}

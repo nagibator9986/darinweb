@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="al-hero rounded-4 p-4 p-lg-5 mb-4 text-white">
+  <div class="row align-items-center">
+    <div class="col-lg-7">
+      <h1 class="display-5 fw-bold mb-3">Аренда авто с заботой об экологии</h1>
+      <p class="lead mb-4">
+        Бронируйте автомобиль за пару кликов, прокладывайте маршрут, отслеживайте поездку в реальном времени по GPS
+        и видите, сколько CO₂ оставила ваша поездка — всё в одном кабинете.
+      </p>
+      <div class="d-flex gap-2 flex-wrap">
+        <a href="{{ url_for('main.cars') }}" class="btn btn-light btn-lg fw-semibold">
+          <i class="bi bi-search"></i> Подобрать авто
+        </a>
+        <a href="{{ url_for('main.route_planner') }}" class="btn btn-outline-light btn-lg">
+          <i class="bi bi-signpost-split"></i> Открыть планировщик
+        </a>
+      </div>
+    </div>
+    <div class="col-lg-5 d-none d-lg-block text-end">
+      <i class="bi bi-car-front-fill" style="font-size: 12rem; opacity: .25;"></i>
+    </div>
+  </div>
+</section>
+
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-3">
+    <div class="al-stat"><div class="text-muted small">Авто в парке</div><div class="h3 mb-0">{{ stats.cars }}</div></div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="al-stat"><div class="text-muted small">Активных аренд</div><div class="h3 mb-0">{{ stats.active_rentals }}</div></div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="al-stat"><div class="text-muted small">Поездок завершено</div><div class="h3 mb-0">{{ stats.completed }}</div></div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="al-stat"><div class="text-muted small">CO₂ учтено, кг</div><div class="h3 mb-0">{{ stats.co2_saved_kg }}</div></div>
+  </div>
+</div>
+
+<h3 class="mt-4 mb-3">Категории</h3>
+<div class="row g-3 mb-4">
+  {% for c in categories %}
+    <div class="col-6 col-md-3">
+      <a href="{{ url_for('main.cars', category=c.id) }}" class="al-cat card h-100 text-decoration-none">
+        <div class="card-body">
+          <div class="h5 mb-1">{{ c.name }}</div>
+          <div class="text-muted small">{{ c.description or '—' }}</div>
+        </div>
+      </a>
+    </div>
+  {% else %}
+    <div class="col-12 text-muted">Категории пока не созданы.</div>
+  {% endfor %}
+</div>
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h3 class="mb-0">Популярные авто</h3>
+  <a href="{{ url_for('main.cars') }}">Весь парк →</a>
+</div>
+<div class="row g-3">
+  {% for car in featured %}
+    {% include "main/_car_card.html" %}
+  {% else %}
+    <div class="col-12 text-muted">Каталог пуст. Зайдите позже.</div>
+  {% endfor %}
+</div>
+
+<div class="row g-4 mt-5">
+  <div class="col-md-4">
+    <div class="al-feature"><i class="bi bi-geo-alt"></i><h5>Маршруты</h5><p>OSRM-маршрутизация и расчёт расстояния, времени и расхода топлива до бронирования.</p></div>
+  </div>
+  <div class="col-md-4">
+    <div class="al-feature"><i class="bi bi-broadcast-pin"></i><h5>GPS-трекинг</h5><p>Положение авто на карте в реальном времени, история точек поездки и средняя скорость.</p></div>
+  </div>
+  <div class="col-md-4">
+    <div class="al-feature"><i class="bi bi-tree"></i><h5>Эко-след</h5><p>Расчёт CO₂ для каждой поездки, эко-класс автомобиля и эквивалент в деревьях.</p></div>
+  </div>
+</div>
+{% endblock %}

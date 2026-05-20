@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}GPS-карта парка{% endblock %}
+{% block content %}
+<h2 class="mb-3">GPS-карта парка</h2>
+<p class="text-muted">Положение всех автомобилей. Карта обновляется каждые 10 секунд.</p>
+<div id="fleet-map" class="rounded-3 border" style="height: 70vh"></div>
+
+{% block body_extra %}
+<script>
+  window.FLEET_INITIAL = {{ cars|tojson }};
+</script>
+<script src="{{ url_for('static', filename='js/fleet.js') }}"></script>
+{% endblock %}
+{% endblock %}

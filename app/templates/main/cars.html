@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Автопарк — {{ APP_NAME }}{% endblock %}
+{% block content %}
+<h2 class="mb-3">Автопарк</h2>
+
+<form class="card card-body mb-4 al-filters" method="get">
+  <div class="row g-2 align-items-end">
+    <div class="col-md-3">
+      <label class="form-label small text-muted">Поиск</label>
+      <input class="form-control" name="q" placeholder="Марка, модель, номер" value="{{ filters.q or '' }}">
+    </div>
+    <div class="col-md-2">
+      <label class="form-label small text-muted">Категория</label>
+      <select class="form-select" name="category">
+        <option value="">Все</option>
+        {% for c in categories %}
+          <option value="{{ c.id }}" {% if filters.category == c.id %}selected{% endif %}>{{ c.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-2">
+      <label class="form-label small text-muted">Топливо</label>
+      <select class="form-select" name="fuel">
+        <option value="">Любое</option>
+        {% for k, v in FUEL_LABELS.items() %}
+          <option value="{{ k }}" {% if filters.fuel == k %}selected{% endif %}>{{ v }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-2">
+      <label class="form-label small text-muted">Цена/сут до</label>
+      <input class="form-control" type="number" name="max_price" value="{{ filters.max_price or '' }}" step="500">
+    </div>
+    <div class="col-md-2">
+      <label class="form-label small text-muted">Сортировка</label>
+      <select class="form-select" name="sort">
+        <option value="price_asc"  {% if filters.sort=='price_asc' %}selected{% endif %}>Дешевле</option>
+        <option value="price_desc" {% if filters.sort=='price_desc' %}selected{% endif %}>Дороже</option>
+        <option value="eco"        {% if filters.sort=='eco' %}selected{% endif %}>Экологичнее</option>
+        <option value="year"       {% if filters.sort=='year' %}selected{% endif %}>Новее</option>
+      </select>
+    </div>
+    <div class="col-md-1 d-grid"><button class="btn btn-primary"><i class="bi bi-funnel"></i></button></div>
+  </div>
+</form>
+
+<div class="row g-3">
+  {% for car in cars %}
+    {% include "main/_car_card.html" %}
+  {% else %}
+    <div class="col-12 text-center text-muted py-5">
+      <i class="bi bi-emoji-frown" style="font-size: 3rem"></i>
+      <p class="mt-2">Не найдено автомобилей по заданным фильтрам.</p>
+    </div>
+  {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Новое авто' if mode=='new' else 'Изменение авто' }}{% endblock %}
+{% block content %}
+<h2>{{ 'Добавить автомобиль' if mode=='new' else 'Изменить: '+car.title }}</h2>
+
+<form method="post" novalidate>
+  {{ form.hidden_tag() }}
+  <div class="row g-3">
+    {% for field in [form.brand, form.model, form.year, form.plate_number, form.vin, form.category_id,
+                    form.fuel_type, form.engine_volume, form.fuel_consumption, form.transmission,
+                    form.seats, form.color, form.price_per_hour, form.price_per_day, form.deposit,
+                    form.status, form.mileage_km, form.image_url, form.base_lat, form.base_lng] %}
+      <div class="col-md-4">
+        <label class="form-label">{{ field.label.text }}</label>
+        {{ field(class="form-control") }}
+        {% for e in field.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+      </div>
+    {% endfor %}
+    <div class="col-12">
+      <label class="form-label">{{ form.description.label.text }}</label>
+      {{ form.description(class="form-control", rows=3) }}
+    </div>
+  </div>
+  <div class="mt-4">
+    {{ form.submit(class="btn btn-primary") }}
+    <a href="{{ url_for('admin.cars') }}" class="btn btn-link">Отмена</a>
+  </div>
+</form>
+{% endblock %}

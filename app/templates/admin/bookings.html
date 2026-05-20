@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Бронирования{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h2 class="mb-0">Бронирования</h2>
+  <div class="btn-group">
+    <a class="btn btn-sm btn-outline-secondary {{ '' if status else 'active' }}" href="{{ url_for('admin.bookings') }}">Все</a>
+    {% for s, label in [('pending','Ожидают'),('confirmed','Подтверждены'),('active','В пути'),('completed','Завершены'),('cancelled','Отменены')] %}
+      <a class="btn btn-sm btn-outline-secondary {{ 'active' if status==s }}" href="?status={{ s }}">{{ label }}</a>
+    {% endfor %}
+  </div>
+</div>
+
+<div class="table-responsive card"><table class="table align-middle mb-0">
+  <thead class="table-light"><tr>
+    <th>#</th><th>Клиент</th><th>Авто</th><th>Период</th><th>Км / CO₂</th><th>Сумма</th><th>Статус</th><th></th>
+  </tr></thead>
+  <tbody>
+  {% for b in bookings %}
+    <tr>
+      <td>#{{ b.id }}</td>
+      <td>{{ b.user.full_name }}<div class="small text-muted">{{ b.user.email }}</div></td>
+      <td>{{ b.car.brand }} {{ b.car.model }}<div class="small text-muted">{{ b.car.plate_number }}</div></td>
+      <td>{{ b.start_at.strftime('%d.%m %H:%M') }} → {{ b.end_at.strftime('%d.%m %H:%M') }}</td>
+      <td>{{ '%.1f'|format(b.distance_km or 0) }} км<br><small class="text-muted">{{ '%.1f'|format(b.co2_kg or 0) }} кг</small></td>
+      <td>{{ b.total_cost|money }}<br><small class="text-{{ 'success' if b.paid else 'muted' }}">{{ 'оплачено' if b.paid else 'не оплач.' }}</small></td>
+      <td><span class="badge bg-{{ b.status_color }}">{{ b.status_label }}</span></td>
+      <td class="text-end">
+        <a class="btn btn-sm btn-outline-primary" href="{{ url_for('admin.booking_view', booking_id=b.id) }}">Открыть</a>
+        {% if b.status == 'pending' %}
+          <form class="d-inline" method="post" action="{{ url_for('admin.booking_action', booking_id=b.id, action='confirm') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="btn btn-sm btn-success">✓</button></form>
+        {% endif %}
+        {% if b.status in ('pending','confirmed') %}
+          <form class="d-inline" method="post" action="{{ url_for('admin.booking_action', booking_id=b.id, action='start') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="btn btn-sm btn-primary"><i class="bi bi-play"></i></button></form>
+        {% endif %}
+        {% if b.status == 'active' %}
+          <form class="d-inline" method="post" action="{{ url_for('admin.booking_action', booking_id=b.id, action='complete') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="btn btn-sm btn-success"><i class="bi bi-stop"></i></button></form>
+        {% endif %}
+      </td>
+    </tr>
+  {% else %}<tr><td colspan="8" class="text-muted text-center py-4">Нет бронирований</td></tr>{% endfor %}
+  </tbody>
+</table></div>
+{% endblock %}

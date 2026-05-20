@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}Аналитика парка{% endblock %}
+{% block content %}
+<h2 class="mb-3">Аналитика парка</h2>
+
+<div class="row g-3">
+  <div class="col-lg-8">
+    <div class="card mb-3"><div class="card-body">
+      <h5>Выручка / расходы (12 мес.)</h5>
+      <canvas id="ch-money" height="120"></canvas>
+    </div></div>
+    <div class="card"><div class="card-body">
+      <h5>Эко-след и пробег (12 мес.)</h5>
+      <canvas id="ch-eco" height="120"></canvas>
+    </div></div>
+  </div>
+  <div class="col-lg-4">
+    <div class="card mb-3"><div class="card-body">
+      <h5>Расходы по категориям</h5>
+      <canvas id="ch-cat" height="180"></canvas>
+    </div></div>
+    <div class="card"><div class="card-body">
+      <h5>CO₂ по типу топлива</h5>
+      <canvas id="ch-fuel" height="180"></canvas>
+    </div></div>
+  </div>
+</div>
+
+<div class="card mt-4"><div class="card-body">
+  <h5>Доходность по автомобилям</h5>
+  <table class="table align-middle">
+    <thead><tr><th>Авто</th><th>Гос.№</th><th>Поездок</th><th>Километраж</th><th>CO₂</th><th class="text-end">Выручка</th></tr></thead>
+    <tbody>
+      {% for c in car_perf %}
+        <tr>
+          <td>{{ c.brand }} {{ c.model }}</td>
+          <td>{{ c.plate_number }}</td>
+          <td>{{ c.trips }}</td>
+          <td>{{ '%.1f'|format(c.km) }} км</td>
+          <td>{{ '%.1f'|format(c.co2) }} кг</td>
+          <td class="text-end">{{ c.revenue|money }}</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div></div>
+
+{% block body_extra %}
+<script>
+  const months = {{ chart.months|tojson }};
+  new Chart(document.getElementById('ch-money'), {
+    type: 'bar',
+    data: { labels: months, datasets: [
+      { label:'Выручка', data: {{ chart.rev|tojson }}, backgroundColor:'#22c55e' },
+      { label:'Расходы', data: {{ chart.exp|tojson }}, backgroundColor:'#ef4444' },
+    ]}, options:{ scales:{ y:{ beginAtZero:true }}}
+  });
+  new Chart(document.getElementById('ch-eco'), {
+    type: 'line',
+    data: { labels: months, datasets: [
+      { label:'CO₂, кг', data: {{ chart.co2|tojson }}, borderColor:'#16a34a', tension:.3, yAxisID:'y' },
+      { label:'Километраж', data: {{ chart.km|tojson }}, borderColor:'#0ea5e9', tension:.3, yAxisID:'y1' },
+    ]}, options:{ interaction:{mode:'index'}, scales:{ y:{position:'left'}, y1:{position:'right', grid:{drawOnChartArea:false}}}}
+  });
+
+  new Chart(document.getElementById('ch-cat'), {
+    type: 'doughnut',
+    data: {
+      labels: {{ by_category|map(attribute='category')|list|tojson }},
+      datasets: [{ data: {{ by_category|map(attribute='amount')|list|tojson }},
+                   backgroundColor:['#4f46e5','#22c55e','#f59e0b','#ef4444','#0ea5e9','#a855f7','#64748b'] }]
+    }
+  });
+
+  new Chart(document.getElementById('ch-fuel'), {
+    type:'pie',
+    data: {
+      labels: {{ by_fuel|map(attribute='fuel')|list|tojson }},
+      datasets: [{ data: {{ by_fuel|map(attribute='co2')|list|tojson }},
+                   backgroundColor:['#4f46e5','#22c55e','#f59e0b','#ef4444','#0ea5e9'] }]
+    }
+  });
+</script>
+{% endblock %}
+{% endblock %}
